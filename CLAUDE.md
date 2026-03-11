@@ -1,4 +1,8 @@
-# CLAUDE.md — Mattermost Desktop App
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# Mattermost Desktop App
 
 ## Project overview
 
@@ -57,7 +61,47 @@ src/
 
 Module-specific documentation lives in `CLAUDE.md` files within each subdirectory.
 
-## Development
+## Version control (jj)
+
+> **Always use `jj` (Jujutsu) for all version control operations in this repo. Never use raw `git` commands directly.**
+
+`jj` is a Git-compatible VCS — the underlying Git repo is still there, but all day-to-day operations go through `jj`.
+
+| Task | Command |
+|------|---------|
+| Status | `jj st` |
+| Show log | `jj log` |
+| Diff working copy | `jj diff` |
+| Create a new change | `jj new` |
+| Set/update commit message | `jj describe -m "message"` |
+| Finalize change (like `git commit`) | `jj commit -m "message"` |
+| Create a bookmark (branch) | `jj bookmark create <name>` |
+| Push bookmark | `jj git push --bookmark <name>` |
+| Fetch from remote | `jj git fetch` |
+| Rebase onto target | `jj rebase -d <target>` |
+| Squash into parent | `jj squash` |
+| Abandon a change | `jj abandon <rev>` |
+
+**Key differences from Git:**
+- **No staging area** — edits are automatically part of the current change.
+- **Conflicts are stored in commits**, not blocking — you can continue working and resolve later.
+- Use `jj git` subcommands (`fetch`, `push`) to interact with Git remotes.
+
+## Development environment
+
+### Tooling (nix + mise)
+
+The repo includes a **Nix flake** (`flake.nix`) and a **mise config** (`.mise.toml`) to pin the development toolchain.
+
+```bash
+# Enter the Nix dev shell (provides Node.js 20, jj)
+nix develop
+
+# Or use mise to install and activate the pinned Node version
+mise install
+```
+
+Both approaches pin Node.js to `v20.15.0`. Use whichever you prefer; `mise` is the lighter option if you don't need the full Nix shell.
 
 ### Common commands
 
@@ -72,7 +116,10 @@ Module-specific documentation lives in `CLAUDE.md` files within each subdirector
 | `npm run lint:js` | ESLint |
 | `npm run fix:js` | ESLint with auto-fix |
 | `npm run check-types` | TypeScript type checking (no emit) |
-| `npm run test:unit` | Jest unit tests |
+| `npm run test:unit` | Jest unit tests (all) |
+| `npx jest path/to/file.test.ts` | Run a single test file |
+| `npx jest -t "test name pattern"` | Run tests matching a name pattern |
+| `npm run test:unit-coverage` | Jest with coverage report |
 | `npm run e2e` | Build test bundle and run E2E tests (Playwright, in `e2e/`) |
 
 ### Path aliases
@@ -266,3 +313,14 @@ Open Settings (`Ctrl/Cmd+,`) → switch logging to **Debug** → reproduce → *
 3. **Restart** app (and computer if needed).
 4. **Reset data** — **View → Clear All Data**, or delete the config directory.
 5. **Collect debug logs and heap snapshots**.
+
+### Config directory locations
+
+| Platform | Path |
+|---|---|
+| Windows | `%userprofile%\AppData\Roaming\Mattermost` |
+| Linux | `~/.local/share/Mattermost` or `~/.config/Mattermost` |
+| macOS (DMG) | `~/Library/Application Support/Mattermost` |
+| macOS (App Store) | `~/Library/Containers/Mattermost.Desktop/Data/Library/Application Support/Mattermost` |
+
+**Note**: In dev mode, the app name is `Electron`, so the config directory uses `Electron` instead of `Mattermost`.
