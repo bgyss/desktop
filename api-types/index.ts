@@ -117,6 +117,12 @@ export type DesktopAPI = {
 
     onSendMetrics: (listener: (metricsMap: Map<string, {cpu?: number; memory?: number}>) => void) => () => void;
 
+    // Agent Orchestration
+    notifyAgentTaskComplete: (taskId: string, agentName: string, taskTitle: string, url: string) => Promise<{status: string; reason?: string; data?: string}>;
+    notifyAgentTaskFailed: (taskId: string, agentName: string, taskTitle: string, url: string) => Promise<{status: string; reason?: string; data?: string}>;
+    setActiveAgentTaskCount: (count: number) => void;
+    onAgentNotificationClicked: (listener: (taskId: string, url: string) => void) => () => void;
+
     // Utility
     unregister: (channel: string) => void;
 

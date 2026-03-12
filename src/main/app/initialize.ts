@@ -36,6 +36,9 @@ import {
     GET_FULL_SCREEN_STATUS,
     SERVER_PRE_AUTH_SECRET_CHANGED,
     SERVER_URL_CHANGED,
+    AGENT_TASK_COMPLETE,
+    AGENT_TASK_FAILED,
+    AGENT_ACTIVE_TASK_COUNT_UPDATED,
 } from 'common/communication';
 import Config from 'common/config';
 import {MATTERMOST_PROTOCOL} from 'common/constants';
@@ -88,6 +91,9 @@ import {
     handlePingDomain,
     handleToggleSecureInput,
     handleShowSettingsModal,
+    handleAgentTaskComplete,
+    handleAgentTaskFailed,
+    handleAgentActiveTaskCountUpdated,
 } from './intercom';
 import {
     clearAppCache,
@@ -268,6 +274,10 @@ function initializeInterCommunicationEventListeners() {
     ipcMain.handle(GET_FULL_SCREEN_STATUS, (event: IpcMainInvokeEvent) => {
         return BrowserWindow.fromWebContents(event.sender)?.isFullScreen();
     });
+
+    ipcMain.handle(AGENT_TASK_COMPLETE, handleAgentTaskComplete);
+    ipcMain.handle(AGENT_TASK_FAILED, handleAgentTaskFailed);
+    ipcMain.on(AGENT_ACTIVE_TASK_COUNT_UPDATED, handleAgentActiveTaskCountUpdated);
 }
 
 async function initializeAfterAppReady() {

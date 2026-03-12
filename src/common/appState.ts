@@ -24,6 +24,8 @@ export class AppState extends EventEmitter {
     private mentionsPerServer: Map<string, number>;
     private unreadsPerServer: Map<string, boolean>;
 
+    private activeAgentTasksPerServer: Map<string, number> = new Map();
+
     constructor() {
         super();
 
@@ -85,6 +87,13 @@ export class AppState extends EventEmitter {
         this.emitStatusForServer(serverId);
     };
 
+    updateActiveAgentTaskCount = (viewId: string, count: number) => {
+        const view = ViewManager.getView(viewId);
+        if (!view) { return; }
+        this.activeAgentTasksPerServer.set(view.serverId, count);
+        this.emitStatusForServer(view.serverId);
+    };
+
     clear = (viewId: string) => {
         ViewManager.getViewLog(viewId, 'AppState').silly('clear');
 
@@ -100,6 +109,7 @@ export class AppState extends EventEmitter {
 
         this.mentionsPerServer.delete(serverId);
         this.unreadsPerServer.delete(serverId);
+        this.activeAgentTasksPerServer.delete(serverId);
 
         for (const view of ViewManager.getViewsByServerId(serverId)) {
             this.clear(view.id);
@@ -112,7 +122,8 @@ export class AppState extends EventEmitter {
         this.emit(UPDATE_APPSTATE);
         this.emit(UPDATE_APPSTATE_TOTALS,
             [...this.expired.values()].some((value) => value),
-            [...this.mentions.values(), ...this.mentionsPerServer.values()].reduce((total, value) => total + value, 0),
+            [...this.mentions.values(), ...this.mentionsPerServer.values()].reduce((total, value) => total + value, 0) +
+                [...this.activeAgentTasksPerServer.values()].reduce((total, value) => total + value, 0),
             [...this.unreads.values(), ...this.unreadsPerServer.values()].some((value) => value),
         );
     };

@@ -50,6 +50,10 @@ import {
     MESSAGE_FROM_PARENT,
     MESSAGE_FROM_POPOUT,
     POPOUT_CLOSED,
+    AGENT_TASK_COMPLETE,
+    AGENT_TASK_FAILED,
+    AGENT_ACTIVE_TASK_COUNT_UPDATED,
+    AGENT_NOTIFICATION_CLICKED,
 } from 'common/communication';
 
 import type {ExternalAPI} from 'types/externalAPI';
@@ -130,6 +134,16 @@ const desktopAPI: DesktopAPI = {
     onOpenCallsUserSettings: (listener) => createListener(CALLS_WIDGET_OPEN_USER_SETTINGS, listener),
 
     onSendMetrics: (listener) => createListener(METRICS_SEND, listener),
+
+    // Agent Orchestration
+    notifyAgentTaskComplete: (taskId, agentName, taskTitle, url) =>
+        ipcRenderer.invoke(AGENT_TASK_COMPLETE, taskId, agentName, taskTitle, url),
+    notifyAgentTaskFailed: (taskId, agentName, taskTitle, url) =>
+        ipcRenderer.invoke(AGENT_TASK_FAILED, taskId, agentName, taskTitle, url),
+    setActiveAgentTaskCount: (count) =>
+        ipcRenderer.send(AGENT_ACTIVE_TASK_COUNT_UPDATED, count),
+    onAgentNotificationClicked: (listener) =>
+        createListener(AGENT_NOTIFICATION_CLICKED, listener),
 
     // Utility
     unregister: (channel) => ipcRenderer.removeAllListeners(channel),

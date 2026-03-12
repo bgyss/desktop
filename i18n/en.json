@@ -130,6 +130,8 @@
   "main.menus.tray.settings": "Settings...",
   "main.notifications.download.complete.body": "Download Complete \n {fileName}",
   "main.notifications.download.complete.title": "Download Complete",
+  "main.notifications.agentTask.complete.title": "Agent task complete",
+  "main.notifications.agentTask.failed.title": "Agent task failed",
   "main.notifications.mention.title": "Someone mentioned you",
   "main.notifications.upgrade.newVersion.body": "A new version is available for you to download now.",
   "main.notifications.upgrade.newVersion.title": "New desktop version available",

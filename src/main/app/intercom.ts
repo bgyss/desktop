@@ -7,6 +7,8 @@ import {app, BrowserWindow, Menu} from 'electron';
 import MainWindow from 'app/mainWindow/mainWindow';
 import ModalManager from 'app/mainWindow/modals/modalManager';
 import ServerViewState from 'app/serverHub';
+import WebContentsManager from 'app/views/webContentsManager';
+import AppState from 'common/appState';
 import {APP_MENU_WILL_CLOSE} from 'common/communication';
 import {ModalConstants} from 'common/constants';
 import {Logger} from 'common/log';
@@ -195,4 +197,18 @@ export function handleShowSettingsModal() {
         null,
         mainWindow,
     );
+}
+
+export async function handleAgentTaskComplete(event: IpcMainInvokeEvent, taskId: string, agentName: string, taskTitle: string, url: string) {
+    return NotificationManager.displayAgentTaskNotification('complete', taskId, agentName, taskTitle, url, event.sender);
+}
+
+export async function handleAgentTaskFailed(event: IpcMainInvokeEvent, taskId: string, agentName: string, taskTitle: string, url: string) {
+    return NotificationManager.displayAgentTaskNotification('failed', taskId, agentName, taskTitle, url, event.sender);
+}
+
+export function handleAgentActiveTaskCountUpdated(event: IpcMainEvent, count: number) {
+    const view = WebContentsManager.getViewByWebContentsId(event.sender.id);
+    if (!view) { return; }
+    AppState.updateActiveAgentTaskCount(view.id, count);
 }

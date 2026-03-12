@@ -8,14 +8,16 @@ import {getDoNotDisturb as getDarwinDoNotDisturb} from 'macos-notification-state
 import MainWindow from 'app/mainWindow/mainWindow';
 import TabManager from 'app/tabs/tabManager';
 import WebContentsManager from 'app/views/webContentsManager';
-import {PLAY_SOUND, NOTIFICATION_CLICKED, BROWSER_HISTORY_PUSH, OPEN_NOTIFICATION_PREFERENCES} from 'common/communication';
+import {PLAY_SOUND, NOTIFICATION_CLICKED, BROWSER_HISTORY_PUSH, OPEN_NOTIFICATION_PREFERENCES, AGENT_NOTIFICATION_CLICKED} from 'common/communication';
 import Config from 'common/config';
 import {Logger} from 'common/log';
 import ServerManager from 'common/servers/serverManager';
 import viewManager from 'common/views/viewManager';
 import DeveloperMode from 'main/developerMode';
+import {localizeMessage} from 'main/i18nManager';
 import PermissionsManager from 'main/security/permissionsManager';
 
+import {AgentTaskNotification} from './AgentTask';
 import getLinuxDoNotDisturb from './dnd-linux';
 import getWindowsDoNotDisturb from './dnd-windows';
 import {DownloadNotification} from './Download';
@@ -230,6 +232,66 @@ class NotificationManager {
             handleUpgrade();
         });
         this.restartToUpgradeNotification.show();
+    }
+
+    public async displayAgentTaskNotification(
+        type: 'complete' | 'failed',
+        taskId: string,
+        agentName: string,
+        taskTitle: string,
+        url: string,
+        webcontents: Electron.WebContents,
+    ) {
+        log.debug('displayAgentTaskNotification', {type, taskId});
+
+        if (!Notification.isSupported()) {
+            log.error('notification not supported');
+            return {status: 'error', reason: 'notification_api'};
+        }
+        if (await getDoNotDisturb()) {
+            log.debug('do not disturb is on, will not send');
+            return {status: 'not_sent', reason: 'os_dnd'};
+        }
+
+        const view = WebContentsManager.getViewByWebContentsId(webcontents.id);
+        if (!view) {
+            log.error('missing view', {webcontentsId: webcontents.id});
+            return {status: 'error', reason: 'missing_view'};
+        }
+        const server = ServerManager.getServer(view.serverId);
+        if (!server) {
+            log.error('missing server', {serverId: view.serverId});
+            return {status: 'error', reason: 'missing_server'};
+        }
+        if (!viewManager.isPrimaryView(view.id)) {
+            log.debug('should not notify for this view', {webcontentsId: webcontents.id});
+            return {status: 'not_sent', reason: 'view_should_not_notify'};
+        }
+
+        if (!await PermissionsManager.doPermissionRequest(webcontents.id, 'notifications', {requestingUrl: server.url.toString(), isMainFrame: false})) {
+            log.verbose('permissions disallowed', {webcontentsId: webcontents.id, serverId: server.id});
+            return {status: 'not_sent', reason: 'notifications_permission_disallowed'};
+        }
+
+        const title = type === 'complete'
+            ? localizeMessage('main.notifications.agentTask.complete.title', `${server.name}: Agent task complete`)
+            : localizeMessage('main.notifications.agentTask.failed.title', `${server.name}: Agent task failed`);
+        const body = `${agentName}: ${taskTitle}`;
+
+        const notification = new AgentTaskNotification(title, body, taskId, url);
+        this.allActiveNotifications?.set(notification.uId, notification);
+
+        notification.on('click', () => {
+            log.debug('agent notification click', server.id, notification.uId);
+            this.allActiveNotifications?.delete(notification.uId);
+            MainWindow.show();
+            TabManager.switchToTab(view.id);
+            webcontents.send(AGENT_NOTIFICATION_CLICKED, taskId, url);
+        });
+        notification.on('close', () => this.allActiveNotifications?.delete(notification.uId));
+        notification.show();
+
+        return {status: 'ok'};
     }
 
     private openNotificationPreferences() {

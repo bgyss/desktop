@@ -255,3 +255,9 @@ export const UPDATE_THEME = 'update-theme';
 export const UPDATE_SERVER_THEME = 'update-server-theme';
 export const SERVER_THEME_CHANGED = 'server-theme-changed';
 export const RESET_THEME = 'reset-theme';
+
+// Agent Orchestration
+export const AGENT_TASK_COMPLETE = 'agent-task-complete';
+export const AGENT_TASK_FAILED = 'agent-task-failed';
+export const AGENT_ACTIVE_TASK_COUNT_UPDATED = 'agent-active-task-count-updated';
+export const AGENT_NOTIFICATION_CLICKED = 'agent-notification-clicked';
