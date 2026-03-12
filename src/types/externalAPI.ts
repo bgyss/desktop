@@ -30,4 +30,5 @@ export interface ExternalAPI {
     createListener(event: 'message-from-parent', listener: (channel: string, ...args: unknown[]) => void): () => void;
     createListener(event: 'message-from-popout', listener: (id: string, channel: string, ...args: unknown[]) => void): () => void;
     createListener(event: 'popout-closed', listener: (id: string) => void): () => void;
+    createListener(event: 'agent-notification-clicked', listener: (taskId: string, url: string) => void): () => void;
 }

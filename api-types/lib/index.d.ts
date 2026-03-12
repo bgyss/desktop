@@ -103,6 +103,18 @@ export type DesktopAPI = {
         cpu?: number;
         memory?: number;
     }>) => void) => () => void;
+    notifyAgentTaskComplete: (taskId: string, agentName: string, taskTitle: string, url: string) => Promise<{
+        status: string;
+        reason?: string;
+        data?: string;
+    }>;
+    notifyAgentTaskFailed: (taskId: string, agentName: string, taskTitle: string, url: string) => Promise<{
+        status: string;
+        reason?: string;
+        data?: string;
+    }>;
+    setActiveAgentTaskCount: (count: number) => void;
+    onAgentNotificationClicked: (listener: (taskId: string, url: string) => void) => () => void;
     unregister: (channel: string) => void;
     canPopout: () => Promise<boolean>;
     openPopout: (path: string, props: PopoutViewProps) => Promise<string>;
